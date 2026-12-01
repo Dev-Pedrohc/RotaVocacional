@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RotaVocacional: quizzes rápidos para descobrir de quais áreas você gosta e quais carreiras combinam com o seu perfil.">
+  <title>RotaVocacional</title>
+
+  <!--
+    ARQUIVOS DE ESTILO E SCRIPT
+    Este arquivo contém SOMENTE HTML. Quando o CSS e o JS estiverem prontos,
+    descomente as duas linhas abaixo e ajuste os caminhos:
+
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+  -->
+</head>
+
+<body>
+  <!--
+    =====================================================================
+    GUIA RÁPIDO PARA CSS / JS / BACK-END
+
+    1) TELAS: cada tela é uma <section data-view="nome"> com id.
+       Telas: inicio, sobre, quiz, resultado, areas, area (5 artigos).
+       Sem JS, todas aparecem empilhadas e os links (#id) rolam até elas.
+       O JS deve mostrar uma tela por vez (ex.: atributo hidden nas demais)
+       e trocar conforme o link clicado (links têm data-route="nome").
+
+    2) PONTOS DE INTEGRAÇÃO estão marcados com a palavra INTEGRAÇÃO.
+    3) TEXTOS A PREENCHER estão marcados com a palavra EDITAR.
+    4) Atributos data-* servem de gancho para o JS; classes servem para o CSS.
+    =====================================================================
+  -->
+
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+  <!-- ===================== CABEÇALHO ===================== -->
+  <header class="site-header">
+    <!-- EDITAR: logo do site. Se usar imagem: <img src="..." alt="Logo do RotaVocacional"> -->
+    <a class="brand" href="#inicio" data-route="inicio" aria-label="RotaVocacional, página inicial">RotaVocacional</a>
+
+    <!-- O JS controla o aria-expanded deste botão (menu no celular) -->
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
+      <ul>
+        <li><a href="#como-funciona" data-route="como-funciona">Como funciona</a></li>
+        <li><a href="#areas" data-route="areas">Áreas</a></li>
+        <li><a href="#sobre" data-route="sobre">Sobre o projeto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- =====================================================
+         TELA: INÍCIO
+         ===================================================== -->
+    <section id="inicio" data-view="inicio" aria-labelledby="inicio-titulo">
+      <header class="hero">
+        <h1 id="inicio-titulo">Descubra qual caminho combina com você</h1>
+        <p class="lead">Responda quizzes rápidos sobre as áreas de estudo e as profissões, e veja seu resultado em gráficos.</p>
+      </header>
+
+      <h2>Você já sabe qual área quer seguir?</h2>
+
+      <div class="choices">
+
+        <!-- Opção 1: já sabe a área -->
+        <article class="choice">
+          <h3>Sim, já sei</h3>
+          <!--
+            INTEGRAÇÃO (opcional): as opções abaixo estão fixas no HTML.
+            Para carregá-las do back-end:
+              GET /api/areas
+              Resposta esperada: { "areas": [ { "slug": "saude", "name": "Saúde e Biociências" } ] }
+            Ao enviar, o JS deve levar a pessoa para a tela da área: #area-<valor escolhido>
+            (ex.: valor "saude" leva a #area-saude).
+          -->
+          <form id="form-conheco-area">
+            <label for="select-area">Qual é a sua área?</label>
+            <select id="select-area" name="area" required>
+              <option value="" selected disabled>Escolha uma área</option>
+              <option value="exatas">Exatas e Engenharia</option>
+              <option value="saude">Saúde e Biociências</option>
+              <option value="humanas">Humanas e Sociais</option>
+              <option value="tecnologia">Tecnologia e Computação</option>
+              <option value="artes">Artes e Comunicação</option>
+            </select>
+            <!-- Mensagem de erro de validação (o JS preenche) -->
+            <p class="form-error" role="alert" data-error></p>
+            <button type="submit">Ver carreiras da área</button>
+          </form>
+        </article>
+
+        <!-- Opção 2: ainda não sabe -->
+        <article class="choice">
+          <h3>Ainda não</h3>
+          <p>Faça o quiz de áreas e descubra de quais você mais gosta.</p>
+          <a class="button" href="#quiz" data-route="quiz">Fazer o quiz de áreas</a>
+        </article>
+
+        <!-- Opção 3: só explorar -->
+        <article class="choice">
+          <h3>Ver carreiras</h3>
+          <p>Explore as profissões de cada área sem fazer nenhum quiz.</p>
+          <a class="button button--secondary" href="#areas" data-route="areas">Ver carreiras</a>
+        </article>
+      </div>
+
+      <section id="como-funciona" aria-labelledby="como-funciona-titulo">
+        <h2 id="como-funciona-titulo">Como funciona</h2>
+        <ol class="steps">
+          <li class="step">
+            <h3>Diga onde você está</h3>
+            <p>Se já sabe sua área, vá direto às carreiras. Se não, comece pelo quiz de áreas.</p>
+          </li>
+          <li class="step">
+            <h3>Responda com sinceridade</h3>
+            <p>Para cada pergunta, escolha a opção que mais combina com você.</p>
+          </li>
+          <li class="step">
+            <h3>Veja seu resultado</h3>
+            <p>Receba gráficos com as áreas mais parecidas com você e conheça as carreiras de cada uma.</p>
+          </li>
+        </ol>
+      </section>
+    </section>
+
+    <!-- =====================================================
+         TELA: SOBRE O PROJETO
+         ===================================================== -->
+    <section id="sobre" data-view="sobre" aria-labelledby="sobre-titulo">
+      <header class="hero">
+        <h1 id="sobre-titulo">Sobre o projeto</h1>
+        <p class="lead">O RotaVocacional ajuda você a descobrir de quais áreas gosta e quais carreiras combinam com o seu perfil, com quizzes rápidos e resultado em gráficos.</p>
+      </header>
+
+      <article class="card">
+        <h2>Quem fez</h2>
+        <p>O RotaVocacional foi idealizado por alunos da Uninassau. Ele nasceu como parte da disciplina de Coding, da professora Ana Paula.</p>
+        <p>O objetivo é ajudar quem está em dúvida a descobrir de quais áreas gosta e quais carreiras combinam com o seu perfil, por meio de quizzes e um resultado em gráficos.</p>
+      </article>
+
+      <article class="card">
+        <h2>Para quem é o teste</h2>
+        <p>Para pessoas em geral, principalmente estudantes que acabaram de sair do ensino médio e estão confusos sobre qual área ou carreira seguir.</p>
+        <p>Quem já tem uma área em mente também pode usar o teste para conhecer as carreiras dela.</p>
+      </article>
+
+      <p><a class="button" href="#inicio" data-route="inicio">Ir para os testes</a></p>
+    </section>
+
+    <!-- =====================================================
+         TELA: QUIZ DE ÁREAS (15 perguntas)
+
+         Todas as perguntas estão no HTML, cada uma em um <fieldset>.
+         O JS deve mostrar uma por vez (as demais com hidden) e controlar
+         os botões Voltar / Próxima, o contador e a barra de progresso.
+
+         Valor de cada opção = área correspondente:
+           A = exatas | B = saude | C = humanas | D = tecnologia | E = artes
+
+         VALIDAÇÃO: todas as opções têm "required"; o JS não deve avançar sem
+         resposta e deve escrever a mensagem em [data-quiz-error].
+
+         INTEGRAÇÃO 1 (opcional): carregar as perguntas do back-end em vez do HTML
+           GET /api/quiz/questions?quizId=areas-v1
+           Resposta: { "questions": [ { "id": 1, "text": "...",
+                        "options": [ { "value": "exatas", "text": "..." }, ... ] } ] }
+
+         INTEGRAÇÃO 2: enviar as respostas ao finalizar
+           POST /api/quiz/submissions    (Content-Type: application/json)
+           Corpo: { "quizId": "areas-v1",
+                    "answers": [ { "questionId": 1, "value": "exatas" }, ... ] }
+           Resposta: { "resultId": "abc123",
+                       "scores": [ { "area": "tecnologia", "percent": 40 }, ... ],
+                       "topAreas": [ "tecnologia" ] }
+           Depois da resposta, levar a pessoa para #resultado.
+         ===================================================== -->
+    <section id="quiz" data-view="quiz" aria-labelledby="quiz-titulo">
+      <h1 id="quiz-titulo">Quiz de áreas</h1>
+
+      <p class="quiz__counter" aria-live="polite">
+        Pergunta <span data-quiz-current>1</span> de <span data-quiz-total>15</span>
+      </p>
+      <!-- value = pergunta atual; max = total de perguntas (o JS atualiza o value) -->
+      <progress class="quiz__progress" value="1" max="15" aria-label="Progresso do quiz">1 de 15</progress>
+
+      <form id="quiz-form" action="/api/quiz/submissions" method="post">
+        <input type="hidden" name="quizId" value="areas-v1">
+
+        <!-- ---------- Pergunta 1 ---------- -->
+        <fieldset class="quiz__question" data-question-id="1">
+          <legend>1. Qual é a sua área favorita?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q1" value="exatas" required> <span class="option__key">A</span> Matemática e Física</label></li>
+            <li><label><input type="radio" name="q1" value="saude" required> <span class="option__key">B</span> Biologia e Química</label></li>
+            <li><label><input type="radio" name="q1" value="humanas" required> <span class="option__key">C</span> História, Sociologia e Filosofia</label></li>
+            <li><label><input type="radio" name="q1" value="tecnologia" required> <span class="option__key">D</span> Informática e Tecnologia</label></li>
+            <li><label><input type="radio" name="q1" value="artes" required> <span class="option__key">E</span> Artes, Português e Redação</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 2 ---------- -->
+        <fieldset class="quiz__question" data-question-id="2">
+          <legend>2. Em um trabalho em grupo, você fica como:</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q2" value="exatas" required> <span class="option__key">A</span> Líder da parte de cálculos e organização</label></li>
+            <li><label><input type="radio" name="q2" value="saude" required> <span class="option__key">B</span> Pesquisador(a) que testa na prática</label></li>
+            <li><label><input type="radio" name="q2" value="humanas" required> <span class="option__key">C</span> Mediador(a) que ouve e alinha o grupo</label></li>
+            <li><label><input type="radio" name="q2" value="tecnologia" required> <span class="option__key">D</span> Responsável pela parte técnica (site, programas)</label></li>
+            <li><label><input type="radio" name="q2" value="artes" required> <span class="option__key">E</span> Criador(a) do visual e da apresentação</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 3 ---------- -->
+        <fieldset class="quiz__question" data-question-id="3">
+          <legend>3. Qual tipo de notícia chama mais sua atenção?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q3" value="exatas" required> <span class="option__key">A</span> Uma nova invenção ou descoberta da engenharia</label></li>
+            <li><label><input type="radio" name="q3" value="saude" required> <span class="option__key">B</span> Um avanço na medicina ou na proteção da natureza</label></li>
+            <li><label><input type="radio" name="q3" value="humanas" required> <span class="option__key">C</span> Mudanças em leis, política ou sociedade</label></li>
+            <li><label><input type="radio" name="q3" value="tecnologia" required> <span class="option__key">D</span> Lançamento de uma nova tecnologia ou inteligência artificial</label></li>
+            <li><label><input type="radio" name="q3" value="artes" required> <span class="option__key">E</span> Um filme, uma série ou um show de sucesso</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 4 ---------- -->
+        <fieldset class="quiz__question" data-question-id="4">
+          <legend>4. Num dia livre, o que você mais gostaria de fazer?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q4" value="exatas" required> <span class="option__key">A</span> Resolver desafios lógicos e quebra-cabeças</label></li>
+            <li><label><input type="radio" name="q4" value="saude" required> <span class="option__key">B</span> Passar tempo na natureza ou cuidar de animais e plantas</label></li>
+            <li><label><input type="radio" name="q4" value="humanas" required> <span class="option__key">C</span> Conversar com pessoas e conhecer histórias diferentes</label></li>
+            <li><label><input type="radio" name="q4" value="tecnologia" required> <span class="option__key">D</span> Jogar, montar um PC ou mexer em programas</label></li>
+            <li><label><input type="radio" name="q4" value="artes" required> <span class="option__key">E</span> Desenhar, tocar, escrever ou editar vídeos</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 5 ---------- -->
+        <fieldset class="quiz__question" data-question-id="5">
+          <legend>5. Como você prefere aprender algo novo?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q5" value="exatas" required> <span class="option__key">A</span> Com fórmulas e exercícios</label></li>
+            <li><label><input type="radio" name="q5" value="saude" required> <span class="option__key">B</span> Em experimentos e aulas práticas</label></li>
+            <li><label><input type="radio" name="q5" value="humanas" required> <span class="option__key">C</span> Lendo, discutindo e trocando opiniões</label></li>
+            <li><label><input type="radio" name="q5" value="tecnologia" required> <span class="option__key">D</span> Fazendo projetos e tutoriais no computador</label></li>
+            <li><label><input type="radio" name="q5" value="artes" required> <span class="option__key">E</span> Com vídeos, imagens e exemplos criativos</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 6 ---------- -->
+        <fieldset class="quiz__question" data-question-id="6">
+          <legend>6. Qual é a sua característica mais forte?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q6" value="exatas" required> <span class="option__key">A</span> Raciocínio lógico</label></li>
+            <li><label><input type="radio" name="q6" value="saude" required> <span class="option__key">B</span> Cuidado e empatia com os outros</label></li>
+            <li><label><input type="radio" name="q6" value="humanas" required> <span class="option__key">C</span> Comunicação e capacidade de ouvir</label></li>
+            <li><label><input type="radio" name="q6" value="tecnologia" required> <span class="option__key">D</span> Persistência para resolver problemas técnicos</label></li>
+            <li><label><input type="radio" name="q6" value="artes" required> <span class="option__key">E</span> Criatividade e imaginação</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 7 ---------- -->
+        <fieldset class="quiz__question" data-question-id="7">
+          <legend>7. Qual qualidade seus amigos mais dizem que tem a ver com você?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q7" value="exatas" required> <span class="option__key">A</span> Você é organizado(a) e pensa em tudo com lógica</label></li>
+            <li><label><input type="radio" name="q7" value="saude" required> <span class="option__key">B</span> Você é atencioso(a) e se preocupa com todo mundo</label></li>
+            <li><label><input type="radio" name="q7" value="humanas" required> <span class="option__key">C</span> Você é um(a) ótimo(a) ouvinte e sabe dar conselhos</label></li>
+            <li><label><input type="radio" name="q7" value="tecnologia" required> <span class="option__key">D</span> Você é curioso(a) e entende de tecnologia</label></li>
+            <li><label><input type="radio" name="q7" value="artes" required> <span class="option__key">E</span> Você é criativo(a) e cheio(a) de ideias</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 8 ---------- -->
+        <fieldset class="quiz__question" data-question-id="8">
+          <legend>8. Qual ambiente de trabalho você imagina para você?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q8" value="exatas" required> <span class="option__key">A</span> Escritório ou canteiro de obras, projetando e calculando</label></li>
+            <li><label><input type="radio" name="q8" value="saude" required> <span class="option__key">B</span> Hospital, laboratório ou áreas ao ar livre</label></li>
+            <li><label><input type="radio" name="q8" value="humanas" required> <span class="option__key">C</span> Escola, tribunal, empresa ou ONG, lidando com pessoas</label></li>
+            <li><label><input type="radio" name="q8" value="tecnologia" required> <span class="option__key">D</span> Empresa de tecnologia, trabalhando com código</label></li>
+            <li><label><input type="radio" name="q8" value="artes" required> <span class="option__key">E</span> Estúdio, agência ou produtora</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 9 ---------- -->
+        <fieldset class="quiz__question" data-question-id="9">
+          <legend>9. Que tipo de curso extra você faria por diversão?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q9" value="exatas" required> <span class="option__key">A</span> Robótica ou matemática avançada</label></li>
+            <li><label><input type="radio" name="q9" value="saude" required> <span class="option__key">B</span> Primeiros socorros ou ciências ambientais</label></li>
+            <li><label><input type="radio" name="q9" value="humanas" required> <span class="option__key">C</span> Oratória ou debate</label></li>
+            <li><label><input type="radio" name="q9" value="tecnologia" required> <span class="option__key">D</span> Programação ou montagem de computadores</label></li>
+            <li><label><input type="radio" name="q9" value="artes" required> <span class="option__key">E</span> Fotografia, música ou design</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 10 ---------- -->
+        <fieldset class="quiz__question" data-question-id="10">
+          <legend>10. Se você ganhasse um orçamento para um projeto, usaria para:</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q10" value="exatas" required> <span class="option__key">A</span> Construir um protótipo de uma máquina</label></li>
+            <li><label><input type="radio" name="q10" value="saude" required> <span class="option__key">B</span> Fazer uma pesquisa de campo ou um projeto de saúde</label></li>
+            <li><label><input type="radio" name="q10" value="humanas" required> <span class="option__key">C</span> Criar um projeto social na sua comunidade</label></li>
+            <li><label><input type="radio" name="q10" value="tecnologia" required> <span class="option__key">D</span> Desenvolver um aplicativo ou um jogo</label></li>
+            <li><label><input type="radio" name="q10" value="artes" required> <span class="option__key">E</span> Produzir um curta-metragem ou um álbum</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 11 ---------- -->
+        <fieldset class="quiz__question" data-question-id="11">
+          <legend>11. O que mais te incomoda em uma tarefa?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q11" value="exatas" required> <span class="option__key">A</span> Resultados sem precisão ou com erros de cálculo</label></li>
+            <li><label><input type="radio" name="q11" value="saude" required> <span class="option__key">B</span> Falta de cuidado com a saúde e o ambiente</label></li>
+            <li><label><input type="radio" name="q11" value="humanas" required> <span class="option__key">C</span> Falta de diálogo e de respeito entre as pessoas</label></li>
+            <li><label><input type="radio" name="q11" value="tecnologia" required> <span class="option__key">D</span> Sistemas lentos, confusos ou que não funcionam</label></li>
+            <li><label><input type="radio" name="q11" value="artes" required> <span class="option__key">E</span> Algo sem criatividade ou muito repetitivo</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 12 ---------- -->
+        <fieldset class="quiz__question" data-question-id="12">
+          <legend>12. Que tipo de conteúdo você mais consome na internet?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q12" value="exatas" required> <span class="option__key">A</span> Curiosidades de ciência, engenharia e matemática</label></li>
+            <li><label><input type="radio" name="q12" value="saude" required> <span class="option__key">B</span> Documentários sobre animais, corpo humano e natureza</label></li>
+            <li><label><input type="radio" name="q12" value="humanas" required> <span class="option__key">C</span> Debates, história e assuntos sobre sociedade</label></li>
+            <li><label><input type="radio" name="q12" value="tecnologia" required> <span class="option__key">D</span> Reviews de tecnologia, jogos e programação</label></li>
+            <li><label><input type="radio" name="q12" value="artes" required> <span class="option__key">E</span> Música, vídeos criativos, design e filmes</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 13 ---------- -->
+        <fieldset class="quiz__question" data-question-id="13">
+          <legend>13. Qual desses desafios parece mais divertido pra você?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q13" value="exatas" required> <span class="option__key">A</span> Descobrir o padrão de uma sequência numérica</label></li>
+            <li><label><input type="radio" name="q13" value="saude" required> <span class="option__key">B</span> Identificar plantas e animais por suas características</label></li>
+            <li><label><input type="radio" name="q13" value="humanas" required> <span class="option__key">C</span> Convencer alguém com bons argumentos</label></li>
+            <li><label><input type="radio" name="q13" value="tecnologia" required> <span class="option__key">D</span> Achar o erro em um código que não roda</label></li>
+            <li><label><input type="radio" name="q13" value="artes" required> <span class="option__key">E</span> Inventar uma história ou um personagem do zero</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 14 ---------- -->
+        <fieldset class="quiz__question" data-question-id="14">
+          <legend>14. Se você pudesse escolher seu trabalho amanhã, qual seria o foco?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q14" value="exatas" required> <span class="option__key">A</span> Planejar e calcular</label></li>
+            <li><label><input type="radio" name="q14" value="saude" required> <span class="option__key">B</span> Cuidar e curar</label></li>
+            <li><label><input type="radio" name="q14" value="humanas" required> <span class="option__key">C</span> Ensinar e orientar</label></li>
+            <li><label><input type="radio" name="q14" value="tecnologia" required> <span class="option__key">D</span> Criar sistemas e soluções digitais</label></li>
+            <li><label><input type="radio" name="q14" value="artes" required> <span class="option__key">E</span> Criar e expressar ideias</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- ---------- Pergunta 15 ---------- -->
+        <fieldset class="quiz__question" data-question-id="15">
+          <legend>15. Qual frase mais combina com você?</legend>
+          <ul class="quiz__options">
+            <li><label><input type="radio" name="q15" value="exatas" required> <span class="option__key">A</span> "Tudo pode ser explicado com lógica e números."</label></li>
+            <li><label><input type="radio" name="q15" value="saude" required> <span class="option__key">B</span> "Quero ajudar a cuidar da vida e do planeta."</label></li>
+            <li><label><input type="radio" name="q15" value="humanas" required> <span class="option__key">C</span> "Entender as pessoas é o mais importante."</label></li>
+            <li><label><input type="radio" name="q15" value="tecnologia" required> <span class="option__key">D</span> "Quero construir o futuro com tecnologia."</label></li>
+            <li><label><input type="radio" name="q15" value="artes" required> <span class="option__key">E</span> "Quero deixar minha marca com criatividade."</label></li>
+          </ul>
+        </fieldset>
+
+        <!-- Mensagem de erro de validação / envio (o JS preenche) -->
+        <p class="form-error" role="alert" data-quiz-error></p>
+
+        <div class="quiz__actions">
+          <!-- Na pergunta 1, "Voltar" pode levar para #inicio -->
+          <button type="button" class="button button--secondary" data-quiz-prev>Voltar</button>
+          <!-- "Próxima" aparece da pergunta 1 à 14; "Ver resultado" só na 15 -->
+          <button type="button" class="button" data-quiz-next>Próxima</button>
+          <button type="submit" class="button" data-quiz-submit>Ver resultado</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- =====================================================
+         TELA: RESULTADO
+         Todo conteúdo marcado com data-field / data-result-* é preenchido
+         pelo JS com a resposta da INTEGRAÇÃO 2 (ver tela do quiz).
+         Sem resposta (resultado vazio), o JS deve redirecionar para #quiz.
+         ===================================================== -->
+    <section id="resultado" data-view="resultado" aria-labelledby="resultado-titulo">
+      <h1 id="resultado-titulo">Seu resultado</h1>
+
+      <!-- Resumo. Em caso de empate, o JS lista as áreas empatadas. -->
+      <p class="lead" data-result-summary>Seu perfil é mais forte em <strong data-result-top>[nome da área]</strong>.</p>
+
+      <!-- Área(s) de maior afinidade. Um <article> por área em "topAreas". -->
+      <article class="result__top" data-result-top-card>
+        <p class="eyebrow">Maior afinidade</p>
+        <h2 data-field="name">[Nome da área]</h2>
+        <!-- O href deve apontar para #area-<slug> da área -->
+        <a class="button" href="#area-saude" data-field="link">Conhecer a área</a>
+      </article>
+
+      <!-- Gráfico de barras: ordenar da maior para a menor afinidade.
+           <meter> já tem semântica de medida; o CSS pode estilizá-lo ou o JS pode trocar por barras próprias. -->
+      <section aria-labelledby="barras-titulo">
+        <h2 id="barras-titulo">Afinidade com cada área</h2>
+        <ol class="bars" data-result-list>
+          <li data-area-slug="exatas">
+            <label for="meter-exatas">Exatas e Engenharia</label>
+            <meter id="meter-exatas" min="0" max="100" value="0">0%</meter>
+            <span data-field="percent">0%</span>
+          </li>
+          <li data-area-slug="saude">
+            <label for="meter-saude">Saúde e Biociências</label>
+            <meter id="meter-saude" min="0" max="100" value="0">0%</meter>
+            <span data-field="percent">0%</span>
+          </li>
+          <li data-area-slug="humanas">
+            <label for="meter-humanas">Humanas e Sociais</label>
+            <meter id="meter-humanas" min="0" max="100" value="0">0%</meter>
+            <span data-field="percent">0%</span>
+          </li>
+          <li data-area-slug="tecnologia">
+            <label for="meter-tecnologia">Tecnologia e Computação</label>
+            <meter id="meter-tecnologia" min="0" max="100" value="0">0%</meter>
+            <span data-field="percent">0%</span>
+          </li>
+          <li data-area-slug="artes">
+            <label for="meter-artes">Artes e Comunicação</label>
+            <meter id="meter-artes" min="0" max="100" value="0">0%</meter>
+            <span data-field="percent">0%</span>
+          </li>
+        </ol>
+      </section>
+
+      <div class="result__actions">
+        <a class="button button--secondary" href="#areas" data-route="areas">Ver todas as áreas</a>
+        <!-- O JS deve limpar as respostas guardadas antes de levar para #quiz -->
+        <button type="button" class="button button--secondary" data-quiz-retry>Refazer o quiz</button>
+        <a class="button" href="#inicio" data-route="inicio">Voltar ao início</a>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TELA: LISTA DE ÁREAS
+         ===================================================== -->
+    <section id="areas" data-view="areas" aria-labelledby="areas-titulo">
+      <header class="hero">
+        <h1 id="areas-titulo">Explore as áreas</h1>
+        <p class="lead">Escolha uma área para conhecer como ela é e quais especialidades existem dentro dela.</p>
+      </header>
+
+      <ul class="areas-grid">
+        <li>
+          <a class="area-card" href="#area-exatas" data-route="area" data-area-slug="exatas">
+            <h2>Exatas e Engenharia</h2>
+            <p>Matemática, Física, cálculo e projetos.</p>
+          </a>
+        </li>
+        <li>
+          <a class="area-card" href="#area-saude" data-route="area" data-area-slug="saude">
+            <h2>Saúde e Biociências</h2>
+            <p>Biologia, Química, cuidado com pessoas e natureza.</p>
+          </a>
+        </li>
+        <li>
+          <a class="area-card" href="#area-humanas" data-route="area" data-area-slug="humanas">
+            <h2>Humanas e Sociais</h2>
+            <p>História, Sociologia, Filosofia e relações entre pessoas.</p>
+          </a>
+        </li>
+        <li>
+          <a class="area-card" href="#area-tecnologia" data-route="area" data-area-slug="tecnologia">
+            <h2>Tecnologia e Computação</h2>
+            <p>Informática, programação e soluções digitais.</p>
+          </a>
+        </li>
+        <li>
+          <a class="area-card" href="#area-artes" data-route="area" data-area-slug="artes">
+            <h2>Artes e Comunicação</h2>
+            <p>Artes, Português, Redação, design e criação.</p>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- =====================================================
+         ÁREA INFORMATIVA PÓS-QUIZ (uma tela por área: #area-<slug>)
+
+         Cada <article> mostra, lado a lado:
+           - "Sobre a área": texto geral da área;
+           - "Descubra sua área dentro dela": lista de especialidades.
+         O JS mostra só o artigo da área escolhida.
+
+         INTEGRAÇÃO (opcional): em vez de digitar os textos aqui, buscar da API:
+           GET /api/areas/{slug}
+           Resposta esperada:
+           { "slug": "saude", "name": "Saúde e Biociências",
+             "description": "Texto geral da área...",
+             "specialties": [
+               { "slug": "medico-cirurgiao", "name": "Médico cirurgião", "description": "Texto..." }
+             ] }
+           O JS usa data-area-slug e data-specialty-slug para achar onde colocar
+           cada texto (elementos com data-field="description").
+
+         PARA ADICIONAR UMA ESPECIALIDADE: copie um <li class="specialty"> e troque
+         o nome e o data-specialty-slug.
+         ===================================================== -->
+    <section id="area" data-view="area" aria-label="Informações da área">
+
+      <!-- ================= ÁREA: EXATAS E ENGENHARIA ================= -->
+      <article class="area" id="area-exatas" data-area-slug="exatas" aria-labelledby="area-exatas-titulo">
+        <header class="area__head">
+          <p class="eyebrow">Área profissional</p>
+          <h1 id="area-exatas-titulo" data-field="name">Exatas e Engenharia</h1>
+        </header>
+
+        <div class="area__grid">
+          <section class="area__about" aria-labelledby="exatas-sobre">
+            <h2 id="exatas-sobre">Sobre a área</h2>
+            <!-- EDITAR: texto geral da área de Exatas e Engenharia (o que estuda, onde atua, mercado, matérias da escola ligadas a ela). -->
+            <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
+          </section>
+
+          <section class="area__specialties" aria-labelledby="exatas-esp">
+            <h2 id="exatas-esp">Descubra sua área dentro dela</h2>
+            <ul class="specialties">
+              <li class="specialty" data-specialty-slug="engenheiro-civil">
+                <h3 data-field="name">Engenheiro(a) civil</h3>
+                <!-- EDITAR: texto da especialidade Engenheiro(a) civil. -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="engenheiro-mecanico">
+                <h3 data-field="name">Engenheiro(a) mecânico(a)</h3>
+                <!-- EDITAR: texto da especialidade Engenheiro(a) mecânico(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="fisico">
+                <h3 data-field="name">Físico(a)</h3>
+                <!-- EDITAR: texto da especialidade Físico(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <!-- ================= ÁREA: SAÚDE E BIOCIÊNCIAS ================= -->
+      <article class="area" id="area-saude" data-area-slug="saude" aria-labelledby="area-saude-titulo">
+        <header class="area__head">
+          <p class="eyebrow">Área profissional</p>
+          <h1 id="area-saude-titulo" data-field="name">Saúde e Biociências</h1>
+        </header>
+
+        <div class="area__grid">
+          <section class="area__about" aria-labelledby="saude-sobre">
+            <h2 id="saude-sobre">Sobre a área</h2>
+            <!-- EDITAR: texto geral da área de Saúde e Biociências (ex.: Medicina; o que estuda, onde atua, mercado). -->
+            <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
+          </section>
+
+          <section class="area__specialties" aria-labelledby="saude-esp">
+            <h2 id="saude-esp">Descubra sua área dentro dela</h2>
+            <ul class="specialties">
+              <li class="specialty" data-specialty-slug="medico-cirurgiao">
+                <h3 data-field="name">Médico(a) cirurgião(ã)</h3>
+                <!-- EDITAR: texto da especialidade Médico(a) cirurgião(ã). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="enfermeiro">
+                <h3 data-field="name">Enfermeiro(a)</h3>
+                <!-- EDITAR: texto da especialidade Enfermeiro(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="biomedico">
+                <h3 data-field="name">Biomédico(a)</h3>
+                <!-- EDITAR: texto da especialidade Biomédico(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <!-- ================= ÁREA: HUMANAS E SOCIAIS ================= -->
+      <article class="area" id="area-humanas" data-area-slug="humanas" aria-labelledby="area-humanas-titulo">
+        <header class="area__head">
+          <p class="eyebrow">Área profissional</p>
+          <h1 id="area-humanas-titulo" data-field="name">Humanas e Sociais</h1>
+        </header>
+
+        <div class="area__grid">
+          <section class="area__about" aria-labelledby="humanas-sobre">
+            <h2 id="humanas-sobre">Sobre a área</h2>
+            <!-- EDITAR: texto geral da área de Humanas e Sociais. -->
+            <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
+          </section>
+
+          <section class="area__specialties" aria-labelledby="humanas-esp">
+            <h2 id="humanas-esp">Descubra sua área dentro dela</h2>
+            <ul class="specialties">
+              <li class="specialty" data-specialty-slug="advogado">
+                <h3 data-field="name">Advogado(a)</h3>
+                <!-- EDITAR: texto da especialidade Advogado(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="professor">
+                <h3 data-field="name">Professor(a)</h3>
+                <!-- EDITAR: texto da especialidade Professor(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="psicologo">
+                <h3 data-field="name">Psicólogo(a)</h3>
+                <!-- EDITAR: texto da especialidade Psicólogo(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <!-- ================= ÁREA: TECNOLOGIA E COMPUTAÇÃO ================= -->
+      <article class="area" id="area-tecnologia" data-area-slug="tecnologia" aria-labelledby="area-tecnologia-titulo">
+        <header class="area__head">
+          <p class="eyebrow">Área profissional</p>
+          <h1 id="area-tecnologia-titulo" data-field="name">Tecnologia e Computação</h1>
+        </header>
+
+        <div class="area__grid">
+          <section class="area__about" aria-labelledby="tecnologia-sobre">
+            <h2 id="tecnologia-sobre">Sobre a área</h2>
+            <!-- EDITAR: texto geral da área de Tecnologia e Computação. -->
+            <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
+          </section>
+
+          <section class="area__specialties" aria-labelledby="tecnologia-esp">
+            <h2 id="tecnologia-esp">Descubra sua área dentro dela</h2>
+            <ul class="specialties">
+              <li class="specialty" data-specialty-slug="desenvolvedor">
+                <h3 data-field="name">Desenvolvedor(a) de software</h3>
+                <!-- EDITAR: texto da especialidade Desenvolvedor(a) de software. -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="cientista-de-dados">
+                <h3 data-field="name">Cientista de dados</h3>
+                <!-- EDITAR: texto da especialidade Cientista de dados. -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="seguranca-da-informacao">
+                <h3 data-field="name">Analista de segurança da informação</h3>
+                <!-- EDITAR: texto da especialidade Analista de segurança da informação. -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <!-- ================= ÁREA: ARTES E COMUNICAÇÃO ================= -->
+      <article class="area" id="area-artes" data-area-slug="artes" aria-labelledby="area-artes-titulo">
+        <header class="area__head">
+          <p class="eyebrow">Área profissional</p>
+          <h1 id="area-artes-titulo" data-field="name">Artes e Comunicação</h1>
+        </header>
+
+        <div class="area__grid">
+          <section class="area__about" aria-labelledby="artes-sobre">
+            <h2 id="artes-sobre">Sobre a área</h2>
+            <!-- EDITAR: texto geral da área de Artes e Comunicação. -->
+            <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
+          </section>
+
+          <section class="area__specialties" aria-labelledby="artes-esp">
+            <h2 id="artes-esp">Descubra sua área dentro dela</h2>
+            <ul class="specialties">
+              <li class="specialty" data-specialty-slug="designer-grafico">
+                <h3 data-field="name">Designer gráfico(a)</h3>
+                <!-- EDITAR: texto da especialidade Designer gráfico(a). -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="jornalista">
+                <h3 data-field="name">Jornalista</h3>
+                <!-- EDITAR: texto da especialidade Jornalista. -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+              <li class="specialty" data-specialty-slug="produtor-audiovisual">
+                <h3 data-field="name">Produtor(a) audiovisual</h3>
+                <!-- EDITAR: texto da especialidade Produtor(a) audiovisual. -->
+                <p data-field="description">Texto da especialidade será inserido aqui.</p>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <p class="area__actions">
+        <a class="button button--secondary" href="#areas" data-route="areas">Ver outras áreas</a>
+        <a class="button" href="#quiz" data-route="quiz">Fazer o quiz de áreas</a>
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ===================== RODAPÉ ===================== -->
+  <footer class="site-footer">
+    <p>RotaVocacional · Projeto 06 · Uninassau · Disciplina de Coding, profa. Ana Paula</p>
+  </footer>
+</body>
+</html>
