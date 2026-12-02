@@ -115,3 +115,4 @@ gcc main.c src/**/*.c -o rotavocacional
 ## Observação
 
 O RotaVocacional serve como ponto de partida para a pessoa se conhecer melhor. O resultado não é uma decisão de carreira, é só uma orientação para explorar.
+O projeto contem o uso de IA para: modulação, e integração do fontend com o backend, e documentação do código APENAS.
