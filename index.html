@@ -5,44 +5,274 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="RotaVocacional: quizzes rápidos para descobrir de quais áreas você gosta e quais carreiras combinam com o seu perfil.">
   <title>RotaVocacional</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap');
 
-  <!--
-    ARQUIVOS DE ESTILO E SCRIPT
-    Este arquivo contém SOMENTE HTML. Quando o CSS e o JS estiverem prontos,
-    descomente as duas linhas abaixo e ajuste os caminhos:
+:root {
+  --navy: #0d2f52;
+  --blue: #1f5fbf;
+  --blue-dark: #174b99;
+  --sky: #eaf2fd;
+  --line: #d3e1f4;
+  --ink: #14283f;
+  --muted: #53677f;
+  --orange: #f4a02a;
+  --erro: #b3261e;
+  --radius: 18px;
+  --sombra: 0 6px 20px rgba(13, 47, 82, .08);
+}
 
-    <link rel="stylesheet" href="css/style.css">
-    <script src="js/app.js" defer></script>
-  -->
+[data-area-slug="exatas"]     { --c: #0a5a74; }
+[data-area-slug="saude"]      { --c: #5f8a55; }
+[data-area-slug="humanas"]    { --c: #d99a1c; }
+[data-area-slug="tecnologia"] { --c: #1f5fbf; }
+[data-area-slug="artes"]      { --c: #8b63a6; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font: 400 1.0625rem/1.6 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+h1, h2, h3, h4 {
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  color: var(--navy);
+  line-height: 1.15;
+  margin: 0 0 .5em;
+}
+h1 { font-size: clamp(2rem, 6.5vw, 3.1rem); font-weight: 800; }
+h2 { font-size: clamp(1.4rem, 4.5vw, 1.9rem); font-weight: 700; }
+h3 { font-size: 1.25rem; font-weight: 700; }
+p { margin: 0 0 1em; max-width: 62ch; }
+a { color: var(--blue); }
+ul, ol { margin: 0; padding: 0; }
+
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 6px; }
+main:focus { outline: none; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--navy); color: #fff; padding: .6rem 1rem; border-radius: 10px;
+}
+.skip-link:focus { top: 1rem; }
+
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1rem; padding: .6rem 1.25rem;
+  background: rgba(255, 255, 255, .96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.brand {
+  font: 800 1.45rem 'Baloo 2', sans-serif; color: var(--navy);
+  text-decoration: none; display: inline-flex; align-items: center; gap: .5rem;
+}
+.brand img { height: 54px; width: auto; display: block; }
+.nav-toggle {
+  font: 700 1rem 'Nunito', sans-serif; color: var(--navy); background: var(--sky);
+  border: 0; border-radius: 999px; padding: .55rem 1.1rem; min-height: 44px; cursor: pointer;
+}
+.site-nav { flex-basis: 100%; display: none; }
+.site-nav.is-open { display: block; }
+.site-nav ul { list-style: none; display: grid; gap: .25rem; padding: .5rem 0; }
+.site-nav a {
+  display: block; padding: .7rem .9rem; border-radius: 12px;
+  color: var(--navy); font-weight: 700; text-decoration: none;
+}
+.site-nav a:hover { background: var(--sky); }
+
+main { max-width: 980px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+main > section { padding-bottom: 1rem; }
+
+.hero {
+  background: linear-gradient(160deg, var(--sky), #fff 85%);
+  border: 1px solid var(--line); border-radius: 26px;
+  padding: 2rem 1.4rem; margin-bottom: 2rem;
+}
+.lead { font-size: 1.15rem; color: var(--muted); }
+.eyebrow { font-weight: 700; color: var(--orange); margin-bottom: .25rem; }
+
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 50px; padding: .7rem 1.5rem;
+  font: 700 1rem 'Nunito', sans-serif; text-decoration: none; text-align: center;
+  color: #fff; background: var(--blue); border: 2px solid var(--blue);
+  border-radius: 999px; cursor: pointer;
+  transition: background .2s, transform .15s, box-shadow .2s;
+}
+button:hover, .button:hover { background: var(--blue-dark); border-color: var(--blue-dark); box-shadow: var(--sombra); transform: translateY(-1px); }
+button:active, .button:active { transform: translateY(0); }
+.button--secondary { background: #fff; color: var(--blue); }
+.button--secondary:hover { background: var(--sky); color: var(--blue-dark); }
+
+label { font-weight: 700; }
+select {
+  display: block; width: 100%; margin: .4rem 0 1rem; min-height: 50px;
+  padding: .6rem 1rem; font: 600 1rem 'Nunito', sans-serif; color: var(--ink);
+  background: #fff; border: 2px solid var(--line); border-radius: 14px;
+}
+select:focus { border-color: var(--blue); }
+.form-error { color: var(--erro); font-weight: 700; min-height: 1.5em; margin: 0 0 .75rem; }
+
+.choices { display: grid; gap: 1rem; margin-bottom: 3rem; }
+.choice {
+  display: flex; flex-direction: column; gap: .25rem;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.5rem; box-shadow: var(--sombra);
+}
+.choice .button, .choice form button { margin-top: auto; align-self: flex-start; }
+.choice form { display: flex; flex-direction: column; flex: 1; }
+.choice:nth-child(2) { border: 2px solid var(--blue); }
+
+.steps { list-style: none; display: grid; gap: 1rem; counter-reset: passo; }
+.step {
+  counter-increment: passo; position: relative;
+  background: var(--sky); border-radius: var(--radius); padding: 1.25rem 1.25rem 1.25rem 4rem;
+}
+.step::before {
+  content: counter(passo); position: absolute; left: 1.1rem; top: 1.2rem;
+  width: 2.1rem; height: 2.1rem; display: grid; place-items: center;
+  background: var(--blue); color: #fff; border-radius: 50%; font: 800 1.1rem 'Baloo 2', sans-serif;
+}
+.step p { margin: 0; }
+
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.5rem; margin-bottom: 1rem; box-shadow: var(--sombra);
+}
+
+#quiz, #resultado { max-width: 720px; margin: 0 auto; }
+.quiz__counter { font-weight: 700; color: var(--muted); margin-bottom: .5rem; }
+.quiz__progress {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 12px; border: 0; border-radius: 999px;
+  background: var(--sky); overflow: hidden; margin-bottom: 1.75rem;
+}
+.quiz__progress::-webkit-progress-bar { background: var(--sky); }
+.quiz__progress::-webkit-progress-value { background: var(--blue); border-radius: 999px; transition: width .35s ease; }
+.quiz__progress::-moz-progress-bar { background: var(--blue); border-radius: 999px; }
+
+.quiz__question { border: 0; margin: 0; padding: 0; min-width: 0; animation: entrar .3s ease; }
+.quiz__question legend {
+  font: 700 clamp(1.3rem, 4.5vw, 1.7rem)/1.25 'Baloo 2', sans-serif;
+  color: var(--navy); padding: 0; margin-bottom: 1.1rem;
+}
+@keyframes entrar { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+.quiz__options { list-style: none; display: grid; gap: .7rem; }
+.quiz__options label {
+  position: relative; display: flex; align-items: center; gap: .9rem;
+  min-height: 58px; padding: .9rem 1.1rem; font-weight: 600;
+  background: #fff; border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.quiz__options label:hover { border-color: var(--blue); background: var(--sky); }
+.quiz__options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.quiz__options label:has(input:checked) { border-color: var(--blue); background: var(--sky); box-shadow: 0 0 0 3px rgba(31, 95, 191, .18); }
+.quiz__options label:has(input:focus-visible) { outline: 3px solid var(--orange); outline-offset: 3px; }
+.option__key {
+  flex: none; width: 2rem; height: 2rem; display: grid; place-items: center;
+  border-radius: 50%; background: var(--sky); color: var(--blue); font-weight: 800;
+  transition: background .2s, color .2s;
+}
+.quiz__options label:has(input:checked) .option__key { background: var(--blue); color: #fff; }
+
+.quiz__actions { display: flex; gap: .75rem; margin-top: 1rem; }
+.quiz__actions > * { flex: 1; }
+
+.result__top {
+  background: linear-gradient(150deg, var(--navy), var(--blue-dark));
+  color: #fff; border-radius: 24px; padding: 1.75rem; margin: 1.25rem 0 2rem;
+}
+.result__top h2 { color: #fff; font-size: clamp(1.7rem, 6vw, 2.4rem); }
+.result__top .button { background: #fff; color: var(--navy); border-color: #fff; }
+.result__top .button:hover { background: var(--sky); }
+
+.bars { list-style: none; display: grid; gap: 1.1rem; margin-bottom: 2rem; }
+.bars li { display: grid; grid-template-columns: 1fr auto; gap: .35rem .75rem; align-items: end; }
+.bars meter { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.bars [data-field="percent"] { font-weight: 800; color: var(--navy); }
+.bar { grid-column: 1 / -1; height: 16px; background: var(--sky); border-radius: 999px; overflow: hidden; }
+.bar__fill { display: block; height: 100%; width: 0; background: var(--c, var(--blue)); border-radius: 999px; transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+
+.result__actions, .area__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+
+.areas-grid { list-style: none; display: grid; gap: 1rem; }
+.area-card {
+  display: block; height: 100%; padding: 1.4rem; text-decoration: none; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-left: 8px solid var(--c, var(--blue));
+  border-radius: var(--radius); box-shadow: var(--sombra);
+  transition: transform .2s, box-shadow .2s;
+}
+.area-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(13, 47, 82, .14); }
+.area-card h2 { font-size: 1.35rem; }
+.area-card p { margin: 0; color: var(--muted); }
+
+.area__head { border-left: 8px solid var(--c, var(--blue)); padding-left: 1rem; margin-bottom: 1.5rem; }
+.area__grid { display: grid; gap: 1.25rem; }
+.area__about, .area__specialties {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.5rem; box-shadow: var(--sombra);
+}
+.specialties { list-style: none; display: grid; gap: .75rem; margin-bottom: 1.25rem; }
+.specialty {
+  padding: .9rem 1rem; border-left: 5px solid var(--c, var(--blue));
+  background: #f6f9fe; border-radius: 12px; transition: background .3s, box-shadow .3s;
+}
+.specialty h3 { font-size: 1.1rem; margin-bottom: .2rem; }
+.specialty p { margin: 0; color: var(--muted); }
+.specialty.is-match { background: #fff6e6; box-shadow: 0 0 0 3px var(--orange); }
+
+.espq { background: var(--sky); border-radius: var(--radius); padding: 1.25rem; }
+.espq h3 { margin-bottom: .25rem; }
+.espq__prog { font-weight: 700; color: var(--muted); margin-bottom: .25rem; }
+.espq__q { font-size: 1.2rem; }
+.espq__opts { display: grid; gap: .6rem; margin-bottom: .5rem; }
+.espq__opt {
+  justify-content: flex-start; text-align: left; min-height: 52px;
+  background: #fff; color: var(--ink); border: 2px solid var(--line); border-radius: 14px; font-weight: 600;
+}
+.espq__opt:hover { background: #fff; color: var(--ink); border-color: var(--blue); }
+.espq__fim { animation: entrar .3s ease; }
+
+.site-footer { border-top: 1px solid var(--line); padding: 1.5rem 1.25rem; text-align: center; color: var(--muted); font-size: .95rem; }
+.site-footer p { margin: 0 auto; }
+
+@media (min-width: 760px) {
+  .site-header { padding: .6rem 2rem; }
+  .nav-toggle { display: none; }
+  .site-nav { display: block; flex-basis: auto; }
+  .site-nav ul { display: flex; padding: 0; }
+  .hero { padding: 3rem 2.5rem; }
+  .choices { grid-template-columns: repeat(3, 1fr); }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+  .step { padding: 4.2rem 1.25rem 1.25rem; }
+  .step::before { top: 1.1rem; }
+  .areas-grid { grid-template-columns: repeat(2, 1fr); }
+  .area__grid { grid-template-columns: 1fr 1fr; align-items: start; }
+  .quiz__actions > * { flex: 0 1 auto; min-width: 150px; }
+  .quiz__actions [data-quiz-next], .quiz__actions [data-quiz-submit] { margin-left: auto; }
+}
+@media (min-width: 980px) {
+  .areas-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+  </style>
 </head>
 
 <body>
-  <!--
-    =====================================================================
-    GUIA RÁPIDO PARA CSS / JS / BACK-END
-
-    1) TELAS: cada tela é uma <section data-view="nome"> com id.
-       Telas: inicio, sobre, quiz, resultado, areas, area (5 artigos).
-       Sem JS, todas aparecem empilhadas e os links (#id) rolam até elas.
-       O JS deve mostrar uma tela por vez (ex.: atributo hidden nas demais)
-       e trocar conforme o link clicado (links têm data-route="nome").
-
-    2) PONTOS DE INTEGRAÇÃO estão marcados com a palavra INTEGRAÇÃO.
-    3) TEXTOS A PREENCHER estão marcados com a palavra EDITAR.
-    4) Atributos data-* servem de gancho para o JS; classes servem para o CSS.
-    =====================================================================
-  -->
-
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
-  <!-- ===================== CABEÇALHO ===================== -->
   <header class="site-header">
-    <!-- EDITAR: logo do site. Se usar imagem: <img src="..." alt="Logo do RotaVocacional"> -->
     <a class="brand" href="#inicio" data-route="inicio" aria-label="RotaVocacional, página inicial">RotaVocacional</a>
-
-    <!-- O JS controla o aria-expanded deste botão (menu no celular) -->
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-
     <nav id="site-nav" class="site-nav" aria-label="Navegação principal">
       <ul>
         <li><a href="#como-funciona" data-route="como-funciona">Como funciona</a></li>
@@ -54,9 +284,7 @@
 
   <main id="main" tabindex="-1">
 
-    <!-- =====================================================
-         TELA: INÍCIO
-         ===================================================== -->
+    <!-- TELA: INÍCIO -->
     <section id="inicio" data-view="inicio" aria-labelledby="inicio-titulo">
       <header class="hero">
         <h1 id="inicio-titulo">Descubra qual caminho combina com você</h1>
@@ -66,18 +294,8 @@
       <h2>Você já sabe qual área quer seguir?</h2>
 
       <div class="choices">
-
-        <!-- Opção 1: já sabe a área -->
         <article class="choice">
           <h3>Sim, já sei</h3>
-          <!--
-            INTEGRAÇÃO (opcional): as opções abaixo estão fixas no HTML.
-            Para carregá-las do back-end:
-              GET /api/areas
-              Resposta esperada: { "areas": [ { "slug": "saude", "name": "Saúde e Biociências" } ] }
-            Ao enviar, o JS deve levar a pessoa para a tela da área: #area-<valor escolhido>
-            (ex.: valor "saude" leva a #area-saude).
-          -->
           <form id="form-conheco-area">
             <label for="select-area">Qual é a sua área?</label>
             <select id="select-area" name="area" required>
@@ -88,20 +306,17 @@
               <option value="tecnologia">Tecnologia e Computação</option>
               <option value="artes">Artes e Comunicação</option>
             </select>
-            <!-- Mensagem de erro de validação (o JS preenche) -->
             <p class="form-error" role="alert" data-error></p>
             <button type="submit">Ver carreiras da área</button>
           </form>
         </article>
 
-        <!-- Opção 2: ainda não sabe -->
         <article class="choice">
           <h3>Ainda não</h3>
           <p>Faça o quiz de áreas e descubra de quais você mais gosta.</p>
           <a class="button" href="#quiz" data-route="quiz">Fazer o quiz de áreas</a>
         </article>
 
-        <!-- Opção 3: só explorar -->
         <article class="choice">
           <h3>Ver carreiras</h3>
           <p>Explore as profissões de cada área sem fazer nenhum quiz.</p>
@@ -128,9 +343,7 @@
       </section>
     </section>
 
-    <!-- =====================================================
-         TELA: SOBRE O PROJETO
-         ===================================================== -->
+    <!-- TELA: SOBRE O PROJETO -->
     <section id="sobre" data-view="sobre" aria-labelledby="sobre-titulo">
       <header class="hero">
         <h1 id="sobre-titulo">Sobre o projeto</h1>
@@ -152,46 +365,18 @@
       <p><a class="button" href="#inicio" data-route="inicio">Ir para os testes</a></p>
     </section>
 
-    <!-- =====================================================
-         TELA: QUIZ DE ÁREAS (15 perguntas)
-
-         Todas as perguntas estão no HTML, cada uma em um <fieldset>.
-         O JS deve mostrar uma por vez (as demais com hidden) e controlar
-         os botões Voltar / Próxima, o contador e a barra de progresso.
-
-         Valor de cada opção = área correspondente:
-           A = exatas | B = saude | C = humanas | D = tecnologia | E = artes
-
-         VALIDAÇÃO: todas as opções têm "required"; o JS não deve avançar sem
-         resposta e deve escrever a mensagem em [data-quiz-error].
-
-         INTEGRAÇÃO 1 (opcional): carregar as perguntas do back-end em vez do HTML
-           GET /api/quiz/questions?quizId=areas-v1
-           Resposta: { "questions": [ { "id": 1, "text": "...",
-                        "options": [ { "value": "exatas", "text": "..." }, ... ] } ] }
-
-         INTEGRAÇÃO 2: enviar as respostas ao finalizar
-           POST /api/quiz/submissions    (Content-Type: application/json)
-           Corpo: { "quizId": "areas-v1",
-                    "answers": [ { "questionId": 1, "value": "exatas" }, ... ] }
-           Resposta: { "resultId": "abc123",
-                       "scores": [ { "area": "tecnologia", "percent": 40 }, ... ],
-                       "topAreas": [ "tecnologia" ] }
-           Depois da resposta, levar a pessoa para #resultado.
-         ===================================================== -->
+    <!-- TELA: QUIZ DE ÁREAS (15 perguntas) -->
     <section id="quiz" data-view="quiz" aria-labelledby="quiz-titulo">
       <h1 id="quiz-titulo">Quiz de áreas</h1>
 
       <p class="quiz__counter" aria-live="polite">
         Pergunta <span data-quiz-current>1</span> de <span data-quiz-total>15</span>
       </p>
-      <!-- value = pergunta atual; max = total de perguntas (o JS atualiza o value) -->
       <progress class="quiz__progress" value="1" max="15" aria-label="Progresso do quiz">1 de 15</progress>
 
       <form id="quiz-form" action="/api/quiz/submissions" method="post">
         <input type="hidden" name="quizId" value="areas-v1">
 
-        <!-- ---------- Pergunta 1 ---------- -->
         <fieldset class="quiz__question" data-question-id="1">
           <legend>1. Qual é a sua área favorita?</legend>
           <ul class="quiz__options">
@@ -203,7 +388,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 2 ---------- -->
         <fieldset class="quiz__question" data-question-id="2">
           <legend>2. Em um trabalho em grupo, você fica como:</legend>
           <ul class="quiz__options">
@@ -215,7 +399,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 3 ---------- -->
         <fieldset class="quiz__question" data-question-id="3">
           <legend>3. Qual tipo de notícia chama mais sua atenção?</legend>
           <ul class="quiz__options">
@@ -227,7 +410,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 4 ---------- -->
         <fieldset class="quiz__question" data-question-id="4">
           <legend>4. Num dia livre, o que você mais gostaria de fazer?</legend>
           <ul class="quiz__options">
@@ -239,7 +421,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 5 ---------- -->
         <fieldset class="quiz__question" data-question-id="5">
           <legend>5. Como você prefere aprender algo novo?</legend>
           <ul class="quiz__options">
@@ -251,7 +432,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 6 ---------- -->
         <fieldset class="quiz__question" data-question-id="6">
           <legend>6. Qual é a sua característica mais forte?</legend>
           <ul class="quiz__options">
@@ -263,7 +443,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 7 ---------- -->
         <fieldset class="quiz__question" data-question-id="7">
           <legend>7. Qual qualidade seus amigos mais dizem que tem a ver com você?</legend>
           <ul class="quiz__options">
@@ -275,7 +454,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 8 ---------- -->
         <fieldset class="quiz__question" data-question-id="8">
           <legend>8. Qual ambiente de trabalho você imagina para você?</legend>
           <ul class="quiz__options">
@@ -287,7 +465,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 9 ---------- -->
         <fieldset class="quiz__question" data-question-id="9">
           <legend>9. Que tipo de curso extra você faria por diversão?</legend>
           <ul class="quiz__options">
@@ -299,7 +476,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 10 ---------- -->
         <fieldset class="quiz__question" data-question-id="10">
           <legend>10. Se você ganhasse um orçamento para um projeto, usaria para:</legend>
           <ul class="quiz__options">
@@ -311,7 +487,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 11 ---------- -->
         <fieldset class="quiz__question" data-question-id="11">
           <legend>11. O que mais te incomoda em uma tarefa?</legend>
           <ul class="quiz__options">
@@ -323,7 +498,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 12 ---------- -->
         <fieldset class="quiz__question" data-question-id="12">
           <legend>12. Que tipo de conteúdo você mais consome na internet?</legend>
           <ul class="quiz__options">
@@ -335,7 +509,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 13 ---------- -->
         <fieldset class="quiz__question" data-question-id="13">
           <legend>13. Qual desses desafios parece mais divertido pra você?</legend>
           <ul class="quiz__options">
@@ -347,7 +520,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 14 ---------- -->
         <fieldset class="quiz__question" data-question-id="14">
           <legend>14. Se você pudesse escolher seu trabalho amanhã, qual seria o foco?</legend>
           <ul class="quiz__options">
@@ -359,7 +531,6 @@
           </ul>
         </fieldset>
 
-        <!-- ---------- Pergunta 15 ---------- -->
         <fieldset class="quiz__question" data-question-id="15">
           <legend>15. Qual frase mais combina com você?</legend>
           <ul class="quiz__options">
@@ -371,41 +542,28 @@
           </ul>
         </fieldset>
 
-        <!-- Mensagem de erro de validação / envio (o JS preenche) -->
         <p class="form-error" role="alert" data-quiz-error></p>
 
         <div class="quiz__actions">
-          <!-- Na pergunta 1, "Voltar" pode levar para #inicio -->
           <button type="button" class="button button--secondary" data-quiz-prev>Voltar</button>
-          <!-- "Próxima" aparece da pergunta 1 à 14; "Ver resultado" só na 15 -->
           <button type="button" class="button" data-quiz-next>Próxima</button>
           <button type="submit" class="button" data-quiz-submit>Ver resultado</button>
         </div>
       </form>
     </section>
 
-    <!-- =====================================================
-         TELA: RESULTADO
-         Todo conteúdo marcado com data-field / data-result-* é preenchido
-         pelo JS com a resposta da INTEGRAÇÃO 2 (ver tela do quiz).
-         Sem resposta (resultado vazio), o JS deve redirecionar para #quiz.
-         ===================================================== -->
+    <!-- TELA: RESULTADO -->
     <section id="resultado" data-view="resultado" aria-labelledby="resultado-titulo">
       <h1 id="resultado-titulo">Seu resultado</h1>
 
-      <!-- Resumo. Em caso de empate, o JS lista as áreas empatadas. -->
       <p class="lead" data-result-summary>Seu perfil é mais forte em <strong data-result-top>[nome da área]</strong>.</p>
 
-      <!-- Área(s) de maior afinidade. Um <article> por área em "topAreas". -->
       <article class="result__top" data-result-top-card>
         <p class="eyebrow">Maior afinidade</p>
         <h2 data-field="name">[Nome da área]</h2>
-        <!-- O href deve apontar para #area-<slug> da área -->
         <a class="button" href="#area-saude" data-field="link">Conhecer a área</a>
       </article>
 
-      <!-- Gráfico de barras: ordenar da maior para a menor afinidade.
-           <meter> já tem semântica de medida; o CSS pode estilizá-lo ou o JS pode trocar por barras próprias. -->
       <section aria-labelledby="barras-titulo">
         <h2 id="barras-titulo">Afinidade com cada área</h2>
         <ol class="bars" data-result-list>
@@ -439,15 +597,12 @@
 
       <div class="result__actions">
         <a class="button button--secondary" href="#areas" data-route="areas">Ver todas as áreas</a>
-        <!-- O JS deve limpar as respostas guardadas antes de levar para #quiz -->
         <button type="button" class="button button--secondary" data-quiz-retry>Refazer o quiz</button>
         <a class="button" href="#inicio" data-route="inicio">Voltar ao início</a>
       </div>
     </section>
 
-    <!-- =====================================================
-         TELA: LISTA DE ÁREAS
-         ===================================================== -->
+    <!-- TELA: LISTA DE ÁREAS -->
     <section id="areas" data-view="areas" aria-labelledby="areas-titulo">
       <header class="hero">
         <h1 id="areas-titulo">Explore as áreas</h1>
@@ -488,60 +643,32 @@
       </ul>
     </section>
 
-    <!-- =====================================================
-         ÁREA INFORMATIVA PÓS-QUIZ (uma tela por área: #area-<slug>)
-
-         Cada <article> mostra, lado a lado:
-           - "Sobre a área": texto geral da área;
-           - "Descubra sua área dentro dela": lista de especialidades.
-         O JS mostra só o artigo da área escolhida.
-
-         INTEGRAÇÃO (opcional): em vez de digitar os textos aqui, buscar da API:
-           GET /api/areas/{slug}
-           Resposta esperada:
-           { "slug": "saude", "name": "Saúde e Biociências",
-             "description": "Texto geral da área...",
-             "specialties": [
-               { "slug": "medico-cirurgiao", "name": "Médico cirurgião", "description": "Texto..." }
-             ] }
-           O JS usa data-area-slug e data-specialty-slug para achar onde colocar
-           cada texto (elementos com data-field="description").
-
-         PARA ADICIONAR UMA ESPECIALIDADE: copie um <li class="specialty"> e troque
-         o nome e o data-specialty-slug.
-         ===================================================== -->
+    <!-- TELA: ÁREA (um artigo por área; o JS mostra só o escolhido) -->
     <section id="area" data-view="area" aria-label="Informações da área">
 
-      <!-- ================= ÁREA: EXATAS E ENGENHARIA ================= -->
       <article class="area" id="area-exatas" data-area-slug="exatas" aria-labelledby="area-exatas-titulo">
         <header class="area__head">
           <p class="eyebrow">Área profissional</p>
           <h1 id="area-exatas-titulo" data-field="name">Exatas e Engenharia</h1>
         </header>
-
         <div class="area__grid">
           <section class="area__about" aria-labelledby="exatas-sobre">
             <h2 id="exatas-sobre">Sobre a área</h2>
-            <!-- EDITAR: texto geral da área de Exatas e Engenharia (o que estuda, onde atua, mercado, matérias da escola ligadas a ela). -->
             <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
           </section>
-
           <section class="area__specialties" aria-labelledby="exatas-esp">
             <h2 id="exatas-esp">Descubra sua área dentro dela</h2>
             <ul class="specialties">
               <li class="specialty" data-specialty-slug="engenheiro-civil">
                 <h3 data-field="name">Engenheiro(a) civil</h3>
-                <!-- EDITAR: texto da especialidade Engenheiro(a) civil. -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="engenheiro-mecanico">
                 <h3 data-field="name">Engenheiro(a) mecânico(a)</h3>
-                <!-- EDITAR: texto da especialidade Engenheiro(a) mecânico(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="fisico">
                 <h3 data-field="name">Físico(a)</h3>
-                <!-- EDITAR: texto da especialidade Físico(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
             </ul>
@@ -549,36 +676,29 @@
         </div>
       </article>
 
-      <!-- ================= ÁREA: SAÚDE E BIOCIÊNCIAS ================= -->
       <article class="area" id="area-saude" data-area-slug="saude" aria-labelledby="area-saude-titulo">
         <header class="area__head">
           <p class="eyebrow">Área profissional</p>
           <h1 id="area-saude-titulo" data-field="name">Saúde e Biociências</h1>
         </header>
-
         <div class="area__grid">
           <section class="area__about" aria-labelledby="saude-sobre">
             <h2 id="saude-sobre">Sobre a área</h2>
-            <!-- EDITAR: texto geral da área de Saúde e Biociências (ex.: Medicina; o que estuda, onde atua, mercado). -->
             <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
           </section>
-
           <section class="area__specialties" aria-labelledby="saude-esp">
             <h2 id="saude-esp">Descubra sua área dentro dela</h2>
             <ul class="specialties">
               <li class="specialty" data-specialty-slug="medico-cirurgiao">
                 <h3 data-field="name">Médico(a) cirurgião(ã)</h3>
-                <!-- EDITAR: texto da especialidade Médico(a) cirurgião(ã). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="enfermeiro">
                 <h3 data-field="name">Enfermeiro(a)</h3>
-                <!-- EDITAR: texto da especialidade Enfermeiro(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="biomedico">
                 <h3 data-field="name">Biomédico(a)</h3>
-                <!-- EDITAR: texto da especialidade Biomédico(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
             </ul>
@@ -586,36 +706,29 @@
         </div>
       </article>
 
-      <!-- ================= ÁREA: HUMANAS E SOCIAIS ================= -->
       <article class="area" id="area-humanas" data-area-slug="humanas" aria-labelledby="area-humanas-titulo">
         <header class="area__head">
           <p class="eyebrow">Área profissional</p>
           <h1 id="area-humanas-titulo" data-field="name">Humanas e Sociais</h1>
         </header>
-
         <div class="area__grid">
           <section class="area__about" aria-labelledby="humanas-sobre">
             <h2 id="humanas-sobre">Sobre a área</h2>
-            <!-- EDITAR: texto geral da área de Humanas e Sociais. -->
             <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
           </section>
-
           <section class="area__specialties" aria-labelledby="humanas-esp">
             <h2 id="humanas-esp">Descubra sua área dentro dela</h2>
             <ul class="specialties">
               <li class="specialty" data-specialty-slug="advogado">
                 <h3 data-field="name">Advogado(a)</h3>
-                <!-- EDITAR: texto da especialidade Advogado(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="professor">
                 <h3 data-field="name">Professor(a)</h3>
-                <!-- EDITAR: texto da especialidade Professor(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="psicologo">
                 <h3 data-field="name">Psicólogo(a)</h3>
-                <!-- EDITAR: texto da especialidade Psicólogo(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
             </ul>
@@ -623,36 +736,29 @@
         </div>
       </article>
 
-      <!-- ================= ÁREA: TECNOLOGIA E COMPUTAÇÃO ================= -->
       <article class="area" id="area-tecnologia" data-area-slug="tecnologia" aria-labelledby="area-tecnologia-titulo">
         <header class="area__head">
           <p class="eyebrow">Área profissional</p>
           <h1 id="area-tecnologia-titulo" data-field="name">Tecnologia e Computação</h1>
         </header>
-
         <div class="area__grid">
           <section class="area__about" aria-labelledby="tecnologia-sobre">
             <h2 id="tecnologia-sobre">Sobre a área</h2>
-            <!-- EDITAR: texto geral da área de Tecnologia e Computação. -->
             <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
           </section>
-
           <section class="area__specialties" aria-labelledby="tecnologia-esp">
             <h2 id="tecnologia-esp">Descubra sua área dentro dela</h2>
             <ul class="specialties">
               <li class="specialty" data-specialty-slug="desenvolvedor">
                 <h3 data-field="name">Desenvolvedor(a) de software</h3>
-                <!-- EDITAR: texto da especialidade Desenvolvedor(a) de software. -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="cientista-de-dados">
                 <h3 data-field="name">Cientista de dados</h3>
-                <!-- EDITAR: texto da especialidade Cientista de dados. -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="seguranca-da-informacao">
                 <h3 data-field="name">Analista de segurança da informação</h3>
-                <!-- EDITAR: texto da especialidade Analista de segurança da informação. -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
             </ul>
@@ -660,36 +766,29 @@
         </div>
       </article>
 
-      <!-- ================= ÁREA: ARTES E COMUNICAÇÃO ================= -->
       <article class="area" id="area-artes" data-area-slug="artes" aria-labelledby="area-artes-titulo">
         <header class="area__head">
           <p class="eyebrow">Área profissional</p>
           <h1 id="area-artes-titulo" data-field="name">Artes e Comunicação</h1>
         </header>
-
         <div class="area__grid">
           <section class="area__about" aria-labelledby="artes-sobre">
             <h2 id="artes-sobre">Sobre a área</h2>
-            <!-- EDITAR: texto geral da área de Artes e Comunicação. -->
             <div data-field="description"><p>Texto geral da área será inserido aqui.</p></div>
           </section>
-
           <section class="area__specialties" aria-labelledby="artes-esp">
             <h2 id="artes-esp">Descubra sua área dentro dela</h2>
             <ul class="specialties">
               <li class="specialty" data-specialty-slug="designer-grafico">
                 <h3 data-field="name">Designer gráfico(a)</h3>
-                <!-- EDITAR: texto da especialidade Designer gráfico(a). -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="jornalista">
                 <h3 data-field="name">Jornalista</h3>
-                <!-- EDITAR: texto da especialidade Jornalista. -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
               <li class="specialty" data-specialty-slug="produtor-audiovisual">
                 <h3 data-field="name">Produtor(a) audiovisual</h3>
-                <!-- EDITAR: texto da especialidade Produtor(a) audiovisual. -->
                 <p data-field="description">Texto da especialidade será inserido aqui.</p>
               </li>
             </ul>
@@ -705,9 +804,388 @@
 
   </main>
 
-  <!-- ===================== RODAPÉ ===================== -->
   <footer class="site-footer">
     <p>RotaVocacional · Projeto 06 · Uninassau · Disciplina de Coding, profa. Ana Paula</p>
   </footer>
+
+  <script>
+/* =====================================================================
+   RotaVocacional - JavaScript
+   Mostra uma tela por vez (rotas por #hash), controla o quiz de 15
+   perguntas, calcula o resultado, desenha as barras e roda o mini teste
+   de especialidade dentro de cada área.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  /* 1) DADOS EDITÁVEIS
+     A ordem de "esp" tem de bater com a ordem das opções de cada pergunta
+     (1ª opção = 1ª especialidade...) e com os data-specialty-slug do HTML. */
+  const AREAS = {
+    exatas: {
+      desc: 'Reúne cursos que usam matemática, física e raciocínio lógico para projetar, calcular e resolver problemas reais, de pontes a máquinas e pesquisas científicas. Atua em construtoras, indústrias, laboratórios e universidades, com mercado amplo.',
+      esp: ['engenheiro-civil', 'engenheiro-mecanico', 'fisico'],
+      textos: [
+        'Projeta e acompanha obras como casas, prédios, pontes e estradas, cuidando de segurança, custo e prazo.',
+        'Cria e melhora máquinas, motores e sistemas industriais, da fábrica à automação.',
+        'Estuda como o universo funciona, em pesquisa, ensino ou em tecnologias como energia, materiais e medicina.'
+      ],
+      perguntas: [
+        ['O que você mais gostaria de ver pronto?', ['Um prédio ou uma ponte', 'Uma máquina funcionando', 'Uma teoria que explica um fenômeno']],
+        ['Onde você se imagina trabalhando?', ['Em obras e escritório de projetos', 'Em uma fábrica ou oficina', 'Em laboratório ou universidade']],
+        ['Qual desafio é mais divertido?', ['Calcular a estrutura mais segura', 'Fazer um motor render mais', 'Entender por que algo acontece']]
+      ]
+    },
+    saude: {
+      desc: 'Cuida da vida e do funcionamento do corpo, seja no atendimento direto a pacientes, seja em pesquisa e exames. Atua em hospitais, clínicas, laboratórios e saúde pública, com alta demanda e formação longa e prática.',
+      esp: ['medico-cirurgiao', 'enfermeiro', 'biomedico'],
+      textos: [
+        'Realiza cirurgias e acompanha o paciente antes e depois, decidindo com precisão e sangue frio.',
+        'Cuida do paciente no dia a dia, aplica tratamentos, coordena a equipe e orienta as famílias.',
+        'Trabalha nos bastidores: analisa exames, pesquisa doenças e ajuda a desenvolver diagnósticos e tratamentos.'
+      ],
+      perguntas: [
+        ['Como você prefere ajudar?', ['Resolvendo o problema na hora, com as mãos', 'Acompanhando de perto quem precisa', 'Descobrindo respostas em exames e pesquisas']],
+        ['Qual rotina combina mais com você?', ['Centro cirúrgico, com decisões rápidas', 'Plantão com contato direto com pacientes', 'Laboratório, microscópio e análises']],
+        ['O que mais te motiva?', ['Salvar uma vida em uma operação', 'Ver a recuperação de quem você cuidou', 'Ajudar a achar um novo tratamento']]
+      ]
+    },
+    humanas: {
+      desc: 'Estuda as pessoas, a sociedade e as relações entre elas, usando leitura, argumentação e escuta. Atua em escolas, escritórios, tribunais, empresas e ONGs, com muitas portas para quem sabe se comunicar.',
+      esp: ['advogado', 'professor', 'psicologo'],
+      textos: [
+        'Defende direitos e interesses de pessoas e empresas, em tribunais ou na consultoria, com argumentos e leis.',
+        'Ensina e orienta, ajudando outras pessoas a aprender e a pensar com autonomia.',
+        'Escuta e acompanha pessoas para entender comportamentos e emoções, em consultórios, escolas e empresas.'
+      ],
+      perguntas: [
+        ['Em uma discussão, você:', ['Monta argumentos para convencer', 'Explica até todo mundo entender', 'Escuta e tenta entender o que a pessoa sente']],
+        ['Qual cenário te anima mais?', ['Um tribunal ou escritório', 'Uma sala de aula', 'Um consultório de atendimento']],
+        ['O que importa mais para você?', ['Fazer justiça', 'Formar pessoas', 'Cuidar da mente e das relações']]
+      ]
+    },
+    tecnologia: {
+      desc: 'Cria e mantém as soluções digitais que movem o mundo, de aplicativos a inteligência artificial. Atua em empresas de tecnologia, bancos, startups e como freelancer, com muitas vagas remotas e aprendizado constante.',
+      esp: ['desenvolvedor', 'cientista-de-dados', 'seguranca-da-informacao'],
+      textos: [
+        'Programa sites, aplicativos e sistemas, transformando ideias em produtos que as pessoas usam.',
+        'Analisa grandes volumes de dados com estatística e programação para achar padrões e apoiar decisões.',
+        'Protege sistemas e informações contra ataques, procurando falhas antes que alguém as explore.'
+      ],
+      perguntas: [
+        ['O que você mais gostaria de fazer?', ['Construir um app ou jogo do zero', 'Descobrir padrões escondidos em números', 'Encontrar falhas e proteger sistemas']],
+        ['Qual problema chama mais sua atenção?', ['Fazer uma ideia virar produto', 'Prever algo a partir de dados', 'Impedir uma invasão']],
+        ['Qual é o seu estilo?', ['Criar e testar sem parar', 'Investigar e analisar com calma', 'Desconfiar e verificar cada detalhe']]
+      ]
+    },
+    artes: {
+      desc: 'Une criatividade e comunicação para transformar ideias em imagens, textos e vídeos. Atua em agências, redações, produtoras, estúdios e na internet, onde o portfólio pesa tanto quanto o diploma.',
+      esp: ['designer-grafico', 'jornalista', 'produtor-audiovisual'],
+      textos: [
+        'Cria identidades visuais, peças e interfaces, deixando a informação bonita e fácil de entender.',
+        'Apura, escreve e conta histórias reais em jornais, sites, rádio, TV e redes.',
+        'Planeja e produz filmes, vídeos e conteúdos, da ideia ao roteiro, à gravação e à edição.'
+      ],
+      perguntas: [
+        ['Qual criação mais te empolga?', ['Uma marca ou um cartaz', 'Uma reportagem ou um artigo', 'Um vídeo ou um curta']],
+        ['Você se vê:', ['Escolhendo cores, fontes e formas', 'Entrevistando e investigando', 'Dirigindo e editando cenas']],
+        ['Qual é o seu ponto forte?', ['Olhar visual apurado', 'Escrita clara e curiosidade', 'Contar histórias com imagem e som']]
+      ]
+    }
+  };
+
+  /* 2) UTILITÁRIOS */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+  // Guarda os dados na memória e, se der, também no sessionStorage.
+  // Assim o resultado aparece mesmo se o navegador bloquear o armazenamento.
+  const memoria = {};
+  const guardar = {
+    ler(k) {
+      if (k in memoria) return memoria[k];
+      try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; }
+    },
+    gravar(k, v) {
+      memoria[k] = v;
+      try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignora */ }
+    },
+    apagar(k) {
+      delete memoria[k];
+      try { sessionStorage.removeItem(k); } catch (e) { /* ignora */ }
+    }
+  };
+
+  function el(tag, classe, texto) {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto) n.textContent = texto;
+    return n;
+  }
+  const juntar = (lista) => lista.length < 2 ? lista.join('') : lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1];
+
+  // Nomes das áreas, lidos do <select> do HTML
+  const NOMES = {};
+  $$('#select-area option').forEach((o) => { if (o.value) NOMES[o.value] = o.textContent.trim(); });
+
+  /* 3) ROTAS (uma tela por vez)
+     #inicio  #como-funciona  #sobre  #quiz  #resultado  #areas  #area-<slug> */
+  const telas = $$('[data-view]');
+  const main = $('#main');
+
+  function rota() {
+    const hash = decodeURIComponent(location.hash.slice(1)) || 'inicio';
+    let tela = hash, slug = null, ancora = null;
+
+    if (hash === 'como-funciona') { tela = 'inicio'; ancora = 'como-funciona'; }
+    else if (hash.indexOf('area-') === 0) { tela = 'area'; slug = hash.slice(5); }
+
+    if (!telas.some((t) => t.dataset.view === tela) || (slug && !AREAS[slug])) { location.hash = '#areas'; return; }
+    if (tela === 'resultado' && !guardar.ler('rv-resultado')) { location.hash = '#quiz'; return; }
+
+    telas.forEach((t) => { t.hidden = t.dataset.view !== tela; });
+    if (tela === 'area') mostrarArea(slug);
+    if (tela === 'resultado') mostrarResultado();
+    if (tela === 'quiz') mostrarPergunta(atual, false);
+    menu(false);
+
+    if (ancora) { $('#' + ancora).scrollIntoView(); }
+    else { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  }
+
+  /* Menu no celular */
+  const botaoMenu = $('.nav-toggle');
+  const nav = $('#site-nav');
+  function menu(abrir) {
+    botaoMenu.setAttribute('aria-expanded', String(abrir));
+    nav.classList.toggle('is-open', abrir);
+  }
+  botaoMenu.addEventListener('click', () => menu(botaoMenu.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
+
+  /* "Você já sabe qual área?" */
+  $('#form-conheco-area').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const valor = $('#select-area').value;
+    const erro = $('[data-error]', e.target);
+    if (!valor) { erro.textContent = 'Escolha uma área para continuar.'; return; }
+    erro.textContent = '';
+    location.hash = '#area-' + valor;
+  });
+
+  /* 4) QUIZ DE ÁREAS (uma pergunta por vez) */
+  const form = $('#quiz-form');
+  form.noValidate = true;
+  const perguntas = $$('.quiz__question', form);
+  const total = perguntas.length;
+  const erroQuiz = $('[data-quiz-error]');
+  let atual = 0;
+
+  const respondida = (i) => !!perguntas[i].querySelector('input:checked');
+
+  function mostrarPergunta(i, foco) {
+    atual = i;
+    perguntas.forEach((p, k) => { p.hidden = k !== i; });
+    $('[data-quiz-current]').textContent = i + 1;
+    $('[data-quiz-total]').textContent = total;
+    const barra = $('.quiz__progress');
+    barra.max = total; barra.value = i + 1; barra.textContent = (i + 1) + ' de ' + total;
+    $('[data-quiz-next]').hidden = i === total - 1;
+    $('[data-quiz-submit]').hidden = i !== total - 1;
+    erroQuiz.textContent = '';
+    if (foco) { perguntas[i].tabIndex = -1; perguntas[i].focus({ preventScroll: true }); }
+  }
+
+  function proxima() {
+    if (!respondida(atual)) { erroQuiz.textContent = 'Escolha uma opção para continuar.'; return; }
+    mostrarPergunta(atual + 1, true);
+  }
+  function anterior() {
+    if (atual === 0) { location.hash = '#inicio'; return; }
+    mostrarPergunta(atual - 1, true);
+  }
+
+  $('[data-quiz-next]').addEventListener('click', proxima);
+  $('[data-quiz-prev]').addEventListener('click', anterior);
+
+  form.addEventListener('change', () => {
+    const resp = {};
+    perguntas.forEach((p, k) => { const r = p.querySelector('input:checked'); if (r) resp[k] = r.value; });
+    guardar.gravar('rv-respostas', resp);
+  });
+
+  // Atalho: teclas A a E escolhem a opção
+  document.addEventListener('keydown', (e) => {
+    if ($('#quiz').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = 'abcde'.indexOf(e.key.toLowerCase());
+    const opcoes = $$('input[type="radio"]', perguntas[atual]);
+    if (n > -1 && opcoes[n]) { opcoes[n].checked = true; form.dispatchEvent(new Event('change')); }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (atual < total - 1) { proxima(); return; }
+    const faltando = perguntas.findIndex((_, k) => !respondida(k));
+    if (faltando > -1) {
+      mostrarPergunta(faltando, true);
+      erroQuiz.textContent = 'Você pulou esta pergunta. Responda para ver o resultado.';
+      return;
+    }
+    guardar.gravar('rv-resultado', calcularResultado());
+    location.hash = '#resultado';
+  });
+
+  /* Pontuação: cada resposta vale 1 ponto para a área escolhida.
+     Percentual = pontos da área / total de perguntas x 100.
+     Empate: todas as áreas com a pontuação máxima entram em "topAreas". */
+  function calcularResultado() {
+    const pontos = {};
+    Object.keys(NOMES).forEach((a) => { pontos[a] = 0; });
+    perguntas.forEach((p) => { const r = p.querySelector('input:checked'); if (r) pontos[r.value] += 1; });
+
+    const scores = Object.keys(pontos)
+      .map((a) => ({ area: a, pontos: pontos[a], percent: Math.round(pontos[a] / total * 100) }))
+      .sort((x, y) => y.pontos - x.pontos);
+    const maximo = scores[0].pontos;
+    return { scores, topAreas: scores.filter((s) => s.pontos === maximo).map((s) => s.area) };
+  }
+
+  /* 5) RESULTADO */
+  function mostrarResultado() {
+    const r = guardar.ler('rv-resultado');
+    if (!r) return;
+    $('[data-result-top]').textContent = juntar(r.topAreas.map((a) => NOMES[a]));
+
+    const molde = $('[data-result-top-card]');
+    $$('[data-clone]').forEach((n) => n.remove());
+    let ultimo = molde;
+    r.topAreas.forEach((area, k) => {
+      let card = molde;
+      if (k > 0) { card = molde.cloneNode(true); card.dataset.clone = '1'; ultimo.after(card); ultimo = card; }
+      card.dataset.areaSlug = area;
+      $('[data-field="name"]', card).textContent = NOMES[area];
+      const link = $('[data-field="link"]', card);
+      link.href = '#area-' + area;
+      link.textContent = 'Conhecer a área';
+    });
+
+    const lista = $('[data-result-list]');
+    r.scores.forEach((s) => {
+      const li = $('[data-area-slug="' + s.area + '"]', lista);
+      if (!li) return;
+      const medidor = $('meter', li);
+      medidor.value = s.percent;
+      medidor.textContent = s.percent + '%';
+      $('[data-field="percent"]', li).textContent = s.percent + '%';
+      let barra = $('.bar', li);
+      if (!barra) {
+        barra = el('span', 'bar'); barra.setAttribute('aria-hidden', 'true');
+        barra.appendChild(el('span', 'bar__fill'));
+        li.appendChild(barra);
+      }
+      const fill = $('.bar__fill', barra);
+      fill.style.width = '0';
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = s.percent + '%'; }));
+      lista.appendChild(li);
+    });
+  }
+
+  $('[data-quiz-retry]').addEventListener('click', () => {
+    guardar.apagar('rv-resultado'); guardar.apagar('rv-respostas');
+    form.reset(); atual = 0;
+    location.hash = '#quiz';
+    if (location.hash === '#quiz') mostrarPergunta(0, false);
+  });
+
+  /* 6) TELA DA ÁREA + MINI TESTE DE ESPECIALIDADE */
+  function mostrarArea(slug) {
+    $$('article.area').forEach((a) => { a.hidden = a.dataset.areaSlug !== slug; });
+    const art = $('article.area[data-area-slug="' + slug + '"]');
+    if (!art.dataset.pronto) { preencherArea(art, slug); art.dataset.pronto = '1'; }
+    art._reiniciar();
+  }
+
+  function preencherArea(art, slug) {
+    const d = AREAS[slug];
+    $('.area__about [data-field="description"]', art).innerHTML = '<p>' + d.desc + '</p>';
+    d.esp.forEach((s, k) => {
+      const li = $('[data-specialty-slug="' + s + '"]', art);
+      if (li) $('[data-field="description"]', li).textContent = d.textos[k];
+    });
+    criarMiniTeste(art, d);
+  }
+
+  function criarMiniTeste(art, d) {
+    const caixa = el('div', 'espq');
+    caixa.appendChild(el('h3', '', 'Qual especialidade combina com você?'));
+    caixa.appendChild(el('p', '', 'Responda ' + d.perguntas.length + ' perguntas rápidas e veja qual delas mais se parece com o seu jeito.'));
+    const iniciar = el('button', 'button', 'Fazer o mini teste');
+    iniciar.type = 'button';
+    const corpo = el('div'); corpo.setAttribute('aria-live', 'polite');
+    caixa.append(iniciar, corpo);
+    $('.area__specialties', art).appendChild(caixa);
+
+    const itens = d.esp.map((s) => $('[data-specialty-slug="' + s + '"]', art));
+    let i = 0, votos = [];
+
+    const limparDestaque = () => itens.forEach((li) => li && li.classList.remove('is-match'));
+
+    function perguntar() {
+      const [texto, opcoes] = d.perguntas[i];
+      corpo.innerHTML = '';
+      const titulo = el('h4', 'espq__q', texto);
+      titulo.tabIndex = -1;
+      const lista = el('div', 'espq__opts');
+      opcoes.forEach((op, k) => {
+        const b = el('button', 'espq__opt', op);
+        b.type = 'button';
+        b.addEventListener('click', () => { votos[k] += 1; i += 1; i < d.perguntas.length ? perguntar() : concluir(); });
+        lista.appendChild(b);
+      });
+      corpo.append(el('p', 'espq__prog', 'Pergunta ' + (i + 1) + ' de ' + d.perguntas.length), titulo, lista);
+      titulo.focus({ preventScroll: true });
+    }
+
+    function concluir() {
+      const maximo = Math.max.apply(null, votos);
+      const vencedores = votos.map((v, k) => (v === maximo ? k : -1)).filter((k) => k > -1);
+      const nomes = vencedores.map((k) => $('[data-field="name"]', itens[k]).textContent);
+      limparDestaque();
+      vencedores.forEach((k) => itens[k].classList.add('is-match'));
+
+      corpo.innerHTML = '';
+      const fim = el('div', 'espq__fim');
+      const titulo = el('h4', 'espq__q', 'Mais parecido com você: ' + juntar(nomes));
+      titulo.tabIndex = -1;
+      fim.append(titulo, el('p', '', vencedores.length > 1
+        ? 'Deu empate, então vale conhecer essas duas opções. Elas estão destacadas na lista.'
+        : d.textos[vencedores[0]]));
+      const refazer = el('button', 'button button--secondary', 'Refazer o mini teste');
+      refazer.type = 'button';
+      refazer.addEventListener('click', comecar);
+      fim.appendChild(refazer);
+      corpo.appendChild(fim);
+      titulo.focus({ preventScroll: true });
+      itens[vencedores[0]].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function comecar() { i = 0; votos = d.esp.map(() => 0); limparDestaque(); iniciar.hidden = true; perguntar(); }
+
+    iniciar.addEventListener('click', comecar);
+    art._reiniciar = function () { corpo.innerHTML = ''; iniciar.hidden = false; limparDestaque(); };
+  }
+
+  /* 7) INÍCIO */
+  const salvas = guardar.ler('rv-respostas');
+  if (salvas) {
+    Object.keys(salvas).forEach((k) => {
+      const r = $('input[value="' + salvas[k] + '"]', perguntas[k]);
+      if (r) r.checked = true;
+    });
+  }
+  window.addEventListener('hashchange', rota);
+  rota();
+})();
+  </script>
 </body>
 </html>
