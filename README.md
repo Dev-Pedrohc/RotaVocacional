@@ -105,7 +105,6 @@ gcc main.c src/**/*.c -o rotavocacional
 
 - Carlos
 - Emily
-- Enzo
 - Iarley
 - Pedro Candido
 - Ronne
